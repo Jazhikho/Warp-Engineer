@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warp Engineer - Engineering Career</title>
+<link rel="stylesheet" href="Styles/Base.css">
+<link rel="stylesheet" href="Styles/Menu.css">
+<link rel="stylesheet" href="Styles/Career.css">
+<link rel="stylesheet" href="Styles/Contracts.css">
+<link rel="stylesheet" href="Styles/Settings.css">
+<link rel="stylesheet" href="Styles/Tutorial.css">
+<link rel="stylesheet" href="Styles/Game.css">
+<link rel="stylesheet" href="Styles/MissionComplete.css">
+<link rel="stylesheet" href="Styles/PauseMenu.css">
+<link rel="stylesheet" href="Styles/Credits.css">
+</head>
+<body>
+
+<div id="menu-screen" class="screen active">
+  <h1>WARP ENGINEER</h1>
+  <p class="subtitle">Spacetime Field Harmonics Engineering</p>
+  <button class="menu-btn" onclick="showCareer()">▶ CAREER MODE</button>
+  <button class="menu-btn" onclick="startTutorial()">◈ TUTORIAL</button>
+  <button class="menu-btn secondary" onclick="showSettings()">⚙ SETTINGS</button>
+  <button class="menu-btn secondary" onclick="showCredits()">CREDITS</button>
+</div>
+
+<div id="career-screen" class="screen">
+  <div class="panel">
+    <h2>◈ WARP ENGINEERING CAREER ◈</h2>
+    <div class="rank-display">
+      <div class="rank-name" id="career-rank">Junior Technician</div>
+      <div style="font-size:11px;color:#7ab;">Missions: <span id="missions-completed">0</span> | Max Warp: <span id="max-warp-display">7.0</span></div>
+      <div style="margin-top:10px;">
+        <div class="progress-bar-bg"><div class="progress-bar" id="career-progress" style="width:0%"></div></div>
+        <div style="font-size:10px;color:#7ab;margin-top:4px;"><span id="career-points">0</span> / <span id="career-next">100</span> pts to next rank</div>
+      </div>
+    </div>
+    
+    <div class="ship-damage-section">
+      <h3>⚠ SHIP HULL INTEGRITY</h3>
+      <div class="damage-bar-container">
+        <div class="damage-bar" id="career-damage-bar" style="width:0%"></div>
+        <div class="damage-text"><span id="career-damage-text">0%</span> DAMAGE</div>
+      </div>
+      <div class="damage-warning" id="damage-warning-text">Ship in excellent condition</div>
+      <button class="repair-btn" id="repair-btn" onclick="repairShip()">REPAIR HULL (Cost: <span id="repair-cost">0</span> ¢)</button>
+    </div>
+    
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-label">Credits</div>
+        <div class="info-value" id="total-credits">500 ¢</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">Generators</div>
+        <div class="info-value" id="active-generators">2</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">Avg Efficiency</div>
+        <div class="info-value" id="avg-efficiency">--</div>
+      </div>
+    </div>
+    <div class="upgrades-section">
+      <h3>⚙ UPGRADES</h3>
+      <div id="upgrades-list"></div>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="menu-btn secondary" onclick="showMenu()">← BACK</button>
+      <button class="menu-btn" onclick="showContracts()">SELECT CONTRACT →</button>
+    </div>
+  </div>
+</div>
+
+<div id="contracts-screen" class="screen">
+  <div class="panel">
+    <h2>◈ AVAILABLE CONTRACTS ◈</h2>
+    <div class="contracts-grid" id="contracts-grid"></div>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="menu-btn secondary" onclick="showCareer()">← BACK</button>
+      <button class="menu-btn" id="accept-contract-btn" onclick="startMission()">ACCEPT CONTRACT →</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings-screen" class="screen">
+  <div class="panel settings-panel">
+    <h2>⚙ SETTINGS</h2>
+    <div class="setting-row">
+      <span>Master Audio</span>
+      <button class="toggle-btn active" id="audio-btn" onclick="toggleAudio()">ON</button>
+    </div>
+    <div class="volume-row">
+      <div class="volume-row-label">
+        <span>Music Volume</span>
+        <span class="volume-value" id="music-volume-value">70%</span>
+      </div>
+      <div class="volume-control">
+        <input type="range" class="volume-slider" id="music-volume-slider" min="0" max="100" value="70" 
+               oninput="setMusicVolume(this.value / 100)">
+      </div>
+    </div>
+    <div class="volume-row">
+      <div class="volume-row-label">
+        <span>Sound Volume</span>
+        <span class="volume-value" id="sound-volume-value">100%</span>
+      </div>
+      <div class="volume-control">
+        <input type="range" class="volume-slider" id="sound-volume-slider" min="0" max="100" value="100" 
+               oninput="setSoundVolume(this.value / 100)">
+      </div>
+    </div>
+    <div class="setting-row">
+      <span>Show Wave Components</span>
+      <button class="toggle-btn active" id="waves-btn" onclick="toggleWaveVis()">ON</button>
+    </div>
+    <div class="setting-row">
+      <span>Reset Career</span>
+      <button class="toggle-btn" onclick="resetCareer()">RESET</button>
+    </div>
+    <div style="margin-top:20px; text-align:center;">
+      <button class="menu-btn" id="settings-back-btn" onclick="backFromSettings()">← BACK</button>
+    </div>
+  </div>
+</div>
+
+<div id="tutorial-screen" class="screen">
+  <div id="tutorial-container">
+    <div id="tutorial-canvas-wrap">
+      <canvas id="tutorial-canvas"></canvas>
+      <div id="tutorial-demo-controls"></div>
+    </div>
+    <div id="tutorial-text-box">
+      <div id="tutorial-title">Welcome</div>
+      <div id="tutorial-content">Loading...</div>
+    </div>
+    <div id="tutorial-controls">
+      <button class="menu-btn secondary" onclick="showMenu()">← EXIT</button>
+      <button class="menu-btn" id="tutorial-next-btn" onclick="nextTutorialStep()">NEXT →</button>
+    </div>
+  </div>
+</div>
+
+<div id="game-screen" class="screen">
+  <div id="game-container">
+    <div id="corridor-panel">
+      <div id="corridor-display">
+        <canvas id="corridor-canvas"></canvas>
+        <div id="warp-display">
+          <div class="warp-label">WARP FACTOR</div>
+          <div class="warp-factor" id="warp-factor-display">5.0</div>
+          <div class="warp-max">Max: <span id="warp-max-val">7.0</span></div>
+        </div>
+        <div id="wave-legend" style="position:absolute;top:15px;right:15px;background:rgba(0,20,40,0.85);border:1px solid #1a3a4a;border-radius:8px;padding:8px 12px;font-size:9px;color:#7ab;">
+          <div style="color:#ffcc00;">━━ Ideal Wave</div>
+          <div style="color:#fff;margin-top:4px;">━━ Actual Wave</div>
+        </div>
+        <div id="event-banner">ANOMALY</div>
+      </div>
+      <div id="status-bar">
+        <div class="status-item">
+          <span class="status-label">Progress</span>
+          <span class="status-value" id="distance-progress">0%</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">ETA</span>
+          <span class="status-value" id="eta-display">--:--</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Coherence</span>
+          <span class="status-value" id="coherence-val">100%</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Hull Stress</span>
+          <span class="status-value" id="hull-stress">0%</span>
+          <div class="stress-bar-container"><div class="stress-bar stress-structural" id="structural-bar" style="width:0%"></div></div>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Ship Damage</span>
+          <span class="status-value" id="ship-damage-display">0%</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Efficiency</span>
+          <span class="status-value" id="efficiency">100%</span>
+        </div>
+      </div>
+    </div>
+    <div id="controls-panel">
+      <div id="mission-header">
+        <div class="mission-title" id="mission-title">Contract: Standard Haul</div>
+        <div style="font-size:9px;color:#7ab;">Distance: <span id="mission-distance-display">10.0</span> LY | Traveled: <span id="distance-traveled">0.00</span> LY</div>
+        <div class="mission-progress-bar"><div class="mission-progress-fill" id="mission-progress-bar" style="width:0%"></div></div>
+        <div class="mission-stats">
+          <span style="color:#7ab;">Time: <span id="mission-time" style="color:#0ff;">0:00</span></span>
+          <span style="color:#7ab;">Speed: <span id="speed-display" style="color:#0ff;">0.0</span> LY/min</span>
+        </div>
+      </div>
+      <div id="coherence-display">
+        <span style="font-size:10px;color:#5af;">◈ WARP BUBBLE STABILITY</span>
+        <div id="coherence-bar-bg"><div id="coherence-bar" style="width:100%"></div></div>
+      </div>
+      <div id="message-display">Initializing...</div>
+      <button id="emergency-reset-btn" class="menu-btn danger" style="margin: 15px auto; width: 280px; font-size: 12px; padding: 10px;" onclick="emergencyReset()">⚡ EMERGENCY STABILIZATION</button>
+      <div id="generators"></div>
+    </div>
+  </div>
+</div>
+
+<div id="mission-complete">
+  <div class="report-card">
+    <h1>✓ MISSION COMPLETE</h1>
+    <div class="report-subtitle">Warp field maintained successfully</div>
+    <div id="promotion-box"></div>
+    <div class="report-stats">
+      <div class="report-stat">
+        <div class="report-stat-label">Distance</div>
+        <div class="report-stat-value"><span id="report-distance">0</span> LY</div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-label">Time</div>
+        <div class="report-stat-value" id="report-time">0:00</div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-label">Avg Warp</div>
+        <div class="report-stat-value" id="report-warp">0.0</div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-label">Hull Damage</div>
+        <div class="report-stat-value"><span id="report-damage">0</span>%</div>
+      </div>
+    </div>
+    <div class="report-grade">
+      <div class="grade-label">EFFICIENCY RATING</div>
+      <div class="grade-value grade-A" id="report-grade">A</div>
+    </div>
+    <div class="report-reward">
+      <div style="font-size:12px;color:#7ab;">PAYMENT</div>
+      <div class="reward-amount" id="report-reward">+250 ¢</div>
+      <div style="font-size:11px;color:#7ab;">Points: <span style="color:#0ff;" id="report-points">+50</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="menu-btn secondary" onclick="showCareer()">CAREER</button>
+      <button class="menu-btn" onclick="showContracts()">NEW CONTRACT →</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause-menu">
+  <div id="pause-panel">
+    <h2>PAUSED</h2>
+    <button class="menu-btn" onclick="resumeFromPause()">RESUME</button>
+    <button class="menu-btn secondary" onclick="openSettingsFromPause()">SETTINGS</button>
+    <button class="menu-btn secondary" onclick="openCreditsFromPause()">CREDITS</button>
+    <button class="menu-btn danger" onclick="quitFromPause()">QUIT GAME</button>
+</div>
+      </div>
+
+<div id="credits-screen" class="screen">
+  <div id="credits-panel">
+    <h2>CREDITS</h2>
+    <div class="credits-section">
+      <h3>Game Design & Direction</h3>
+      <p><span class="credit-name">Jazhikho</span></p>
+        </div>
+    <div class="credits-section">
+      <h3>Music</h3>
+      <p><span class="credit-name">Jazhikho</span></p>
+      <p class="credit-detail">Created using elevenlabs.ai</p>
+        </div>
+    <div class="credits-section">
+      <h3>Coding</h3>
+      <p><span class="credit-name">Claude</span></p>
+        </div>
+    <div style="text-align:center; margin-top:30px;">
+      <button class="menu-btn" id="credits-back-btn" onclick="backFromCredits()">← BACK</button>
+      </div>
+      </div>
+      </div>
+
+<div id="warp-dropout">
+  <div class="report-card">
+    <h1>⚠ WARP FIELD COLLAPSED</h1>
+    <div class="report-subtitle">Emergency shutdown to prevent structural failure</div>
+    <div style="padding:20px;background:rgba(255,68,102,0.1);border:1px solid #ff4466;border-radius:8px;margin:20px 0;text-align:left;">
+      <h3 style="color:#ffcc00;margin-top:0;">Calibration Tip:</h3>
+      <p style="margin:8px 0;color:#aaccdd;" id="warp-dropout-tip">Loading tip...</p>
+    </div>
+    <div style="color:#ffaa22;margin:15px 0;">Late Fee: <span id="late-fee-amount">0</span> ¢</div>
+    <div class="btn-row">
+      <button class="menu-btn" onclick="resumeFromDropout()">RESUME WARP →</button>
+    </div>
+  </div>
+</div>
+
+<div id="game-over">
+  <h1>WARP FIELD COLLAPSE</h1>
+  <p>Critical hull damage. Emergency drop to normal space.</p>
+  <p style="margin-top:15px;">Distance: <span style="color:#0ff;" id="final-distance">0</span> LY</p>
+  <p>Time: <span style="color:#0ff;" id="final-time">0</span></p>
+  <p style="margin-top:10px;color:#ff6666;">Ship damage: <span id="final-ship-damage">0</span>%</p>
+  <button class="menu-btn" style="margin-top:25px" onclick="showCareer()">← CAREER</button>
+  <button class="menu-btn" onclick="retryMission()">↻ RETRY</button>
+</div>
+
+<script src="Scripts/GameState.js"></script>
+<script src="Scripts/GeneratorData.js"></script>
+<script src="Scripts/MissionState.js"></script>
+<script src="Scripts/AudioManager.js"></script>
+<script src="Scripts/MusicManager.js"></script>
+<script src="Scripts/Physics.js"></script>
+<script src="Scripts/EventSystem.js"></script>
+<script src="Scripts/ScreenManager.js"></script>
+<script src="Scripts/SettingsManager.js"></script>
+<script src="Scripts/CareerManager.js"></script>
+<script src="Scripts/TutorialManager.js"></script>
+<script src="Scripts/MissionManager.js"></script>
+<script src="Scripts/PauseManager.js"></script>
+<script src="Scripts/CreditsManager.js"></script>
+<script src="Scripts/Renderer.js"></script>
+<script src="Scripts/UIManager.js"></script>
+<script src="Scripts/MissionPhysics.js"></script>
+<script src="Scripts/GameLoop.js"></script>
+</body>
+</html>

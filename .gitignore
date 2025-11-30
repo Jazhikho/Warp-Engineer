@@ -1,0 +1,32 @@
+# Concept folder (preserved original)
+concept/
+
+# Asset folders (large files)
+Audio/
+Assets/
+
+# Common temporary and build files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules (if used later)
+node_modules/
+package-lock.json
+
+# Build outputs
+dist/
+build/
+
+# Archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
